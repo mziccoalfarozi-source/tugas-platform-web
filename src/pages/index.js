@@ -1,12 +1,23 @@
 import Link from 'next/link';
 
 export async function getStaticProps() {
-  const res = await fetch('https://fakestoreapi.com/products/categories');
-  const categories = await res.json();
+  try {
+    const res = await fetch('https://fakestoreapi.com/products/categories');
+    
+    if (!res.ok) throw new Error('API sedang down atau memblokir Vercel');
+    
+    const categories = await res.json();
 
-  return {
-    props: { categories }, 
-  };
+    return {
+      props: { categories }, 
+    };
+  } catch (error) {
+    return {
+      props: { 
+        categories: ["electronics", "jewelery", "men's clothing", "women's clothing"] 
+      }, 
+    };
+  }
 }
 
 export default function Home({ categories }) {
