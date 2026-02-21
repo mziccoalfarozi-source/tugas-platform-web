@@ -7,22 +7,30 @@ export default function Search() {
   const [searchTerm, setSearchTerm] = useState('');
 
   useEffect(() => {
+    // Custom Product Bantal HSR
+    const hsrPillow = {
+      id: 999,
+      title: "Honkai: Star Rail Official Chibi Pillow",
+      price: 25.99,
+      category: "merchandise",
+      image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRdemWee1ydaYhMrkwwetmvF6FcNDm_vymBeQ&s"
+    };
+
     fetch('https://fakestoreapi.com/products')
-      .then((res) => res.json())
+      .then((res) => {
+        if (!res.ok) throw new Error('API Error');
+        return res.json();
+      })
       .then((apiData) => {
-        // Inject Custom Product ke dalam state CSR
-        const hsrPillow = {
-          id: 999,
-          title: "Honkai: Star Rail Official Chibi Pillow",
-          price: 25.99,
-          category: "merchandise",
-          image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRdemWee1ydaYhMrkwwetmvF6FcNDm_vymBeQ&s"
-        };
-        
         setProducts([hsrPillow, ...apiData]);
         setLoading(false);
       })
-      .catch((err) => console.error("Error:", err));
+      .catch((err) => {
+        console.error("Error:", err);
+        // Kalau API ngambek, minimal bantal HSR tetep muncul
+        setProducts([hsrPillow]);
+        setLoading(false);
+      });
   }, []);
 
   const filteredProducts = products.filter(product => 

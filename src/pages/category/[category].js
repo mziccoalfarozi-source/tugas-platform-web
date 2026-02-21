@@ -2,8 +2,15 @@ import Link from 'next/link';
 
 export async function getServerSideProps(context) {
   const { category } = context.params;
-  const res = await fetch(`https://fakestoreapi.com/products/category/${category}`);
-  const products = await res.json();
+  let products = [];
+  
+  try {
+    const res = await fetch(`https://fakestoreapi.com/products/category/${category}`);
+    if (!res.ok) throw new Error('API Vercel diblokir');
+    products = await res.json();
+  } catch (error) {
+    console.log('Gagal ambil data kategori dari API');
+  }
 
   return {
     props: { products, categoryName: category },
@@ -27,20 +34,25 @@ export default function CategoryProducts({ products, categoryName }) {
           <p className="text-slate-500">Menampilkan hasil dari filter kategori.</p>
         </header>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-          {products.map((product) => (
-            <div key={product.id} className="bg-white border border-slate-200 rounded-2xl p-5 hover:shadow-xl hover:border-blue-200 transition-all duration-300 flex flex-col">
-              <div className="h-40 w-full mb-4 flex items-center justify-center overflow-hidden rounded-xl bg-white p-2">
-                <img src={product.image} alt={product.title} className="max-h-full object-contain mix-blend-multiply" />
+        {products.length === 0 ? (
+          <div className="text-center py-20 bg-white border border-slate-200 rounded-2xl">
+            <p className="text-slate-500">Katalog sedang disiapkan, silakan kembali lagi nanti.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            {products.map((product) => (
+              <div key={product.id} className="bg-white border border-slate-200 rounded-2xl p-5 hover:shadow-xl hover:border-blue-200 transition-all duration-300 flex flex-col">
+                <div className="h-40 w-full mb-4 flex items-center justify-center overflow-hidden rounded-xl bg-white p-2">
+                  <img src={product.image} alt={product.title} className="max-h-full object-contain mix-blend-multiply" />
+                </div>
+                <h2 className="text-sm font-semibold text-slate-800 line-clamp-2 mb-2">{product.title}</h2>
+                <div className="mt-auto pt-4 flex items-center justify-between border-t border-slate-100">
+                  <span className="text-lg font-bold text-slate-900">${product.price}</span>
+                </div>
               </div>
-              <h2 className="text-sm font-semibold text-slate-800 line-clamp-2 mb-2">{product.title}</h2>
-              <div className="mt-auto pt-4 flex items-center justify-between border-t border-slate-100">
-                <span className="text-lg font-bold text-slate-900">${product.price}</span>
-              </div>
-            </div>
-          ))}
-        </div>
-
+            ))}
+          </div>
+        )}
       </main>
     </div>
   );

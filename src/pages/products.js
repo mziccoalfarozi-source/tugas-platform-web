@@ -1,16 +1,23 @@
 import Link from 'next/link';
 
 export async function getServerSideProps() {
-  const res = await fetch('https://fakestoreapi.com/products');
-  const apiProducts = await res.json();
+  let apiProducts = [];
 
-  // Inject Custom Product
+  // Pake jaring pengaman (try-catch) biar Vercel ga meledak error 500
+  try {
+    const res = await fetch('https://fakestoreapi.com/products');
+    if (!res.ok) throw new Error('API Vercel diblokir');
+    apiProducts = await res.json();
+  } catch (error) {
+    console.log('Gagal ambil data dari API, pakai data fallback');
+  }
+
+  // Inject Custom Product (Bantal HSR asli)
   const hsrPillow = {
     id: 999,
     title: "Honkai: Star Rail Official Chibi Pillow",
     price: 25.99,
     category: "merchandise",
-    // Kamu bisa ganti link placehold.co ini dengan link URL gambar aslinya nanti
     image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRdemWee1ydaYhMrkwwetmvF6FcNDm_vymBeQ&s"
   };
 
